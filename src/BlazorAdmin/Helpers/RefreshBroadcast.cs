@@ -9,14 +9,14 @@ internal sealed class RefreshBroadcast
             new Lazy<RefreshBroadcast>
                 (() => new RefreshBroadcast());
 
-    public static RefreshBroadcast Instance => Lazy.Value;
+    internal static RefreshBroadcast Instance => Lazy.Value;
 
     private RefreshBroadcast()
     {
     }
 
-    public event Action RefreshRequested;
-    public void CallRequestRefresh()
+    internal event Action RefreshRequested;
+    internal void CallRequestRefresh()
     {
         RefreshRequested?.Invoke();
     }
