@@ -7,7 +7,7 @@ public class CustomerOrdersWithItemsSpecification
 {
     private const string OtherBuyerId = "OtherBuyerId";
     private readonly string _buyerId = "TestBuyerId";
-    private Address _shipToAddress = new Address("Street", "City", "OH", "US", "11111");
+    private readonly Address _shipToAddress = new Address("Street", "City", "OH", "US", "11111");
 
     [Fact]
     public void ReturnsOrderWithOrderedItem()

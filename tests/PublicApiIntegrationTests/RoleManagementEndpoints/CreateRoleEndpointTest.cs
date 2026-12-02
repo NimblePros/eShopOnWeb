@@ -14,7 +14,7 @@ namespace PublicApiIntegrationTests.RoleManagementEndpoints;
 [TestClass]
 public class CreateRoleEndpointTest
 {
-    private string _testName = "test role";
+    private readonly string _testName = "test role";
 
     [TestMethod]
     public async Task ReturnsForbiddenGivenNormalUserToken()

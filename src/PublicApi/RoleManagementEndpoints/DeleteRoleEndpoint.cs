@@ -21,6 +21,7 @@ public class DeleteRoleEndpoint(RoleManager<IdentityRole> roleManager, UserManag
         Description(d =>
         {
             d.Produces(StatusCodes.Status204NoContent);
+            d.ProducesProblemFE(StatusCodes.Status400BadRequest);
             d.Produces(StatusCodes.Status404NotFound);
             d.WithTags("RoleManagementEndpoints");
         }
@@ -37,7 +38,7 @@ public class DeleteRoleEndpoint(RoleManager<IdentityRole> roleManager, UserManag
 
         if (string.IsNullOrEmpty(roleToDelete.Name))
         {
-            throw new System.Exception("Unknown role to delete");
+            ThrowError(r => r.RoleId, "The role has no name and cannot be deleted.");
         }
 
         // Without this, the RoleManager will delete the role and treat it as a cascading delete.
