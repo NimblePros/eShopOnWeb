@@ -7,12 +7,12 @@ namespace Microsoft.eShopWeb.PublicApi;
 /// </summary>
 public abstract class BaseResponse : BaseMessage
 {
-    public BaseResponse(Guid correlationId) : base()
+    protected BaseResponse(Guid correlationId)
     {
-        base._correlationId = correlationId;
+        _correlationId = correlationId;
     }
 
-    public BaseResponse()
+    protected BaseResponse()
     {
     }
 }
