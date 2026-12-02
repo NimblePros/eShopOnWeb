@@ -16,6 +16,8 @@ public class ConfirmEmailModel : PageModel
         _userManager = userManager;
     }
 
+    public string StatusMessage { get; private set; } = string.Empty;
+
     public async Task<IActionResult> OnGetAsync(string userId, string code)
     {
         if (userId == null || code == null)
@@ -30,10 +32,9 @@ public class ConfirmEmailModel : PageModel
         }
 
         var result = await _userManager.ConfirmEmailAsync(user, code);
-        if (!result.Succeeded)
-        {
-            throw new InvalidOperationException($"Error confirming email for user with ID '{userId}':");
-        }
+        StatusMessage = result.Succeeded
+            ? "Thank you for confirming your email."
+            : "Error confirming your email.";
 
         return Page();
     }
