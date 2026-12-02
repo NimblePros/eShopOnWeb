@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Immutable;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -16,7 +17,7 @@ namespace Microsoft.eShopWeb.PublicApi.RoleManagementEndpoints;
 public class UpdateRoleEndpoint(RoleManager<IdentityRole> roleManager) : Endpoint<UpdateRoleRequest, Results<Ok<UpdateRoleResponse>, NotFound>>
 {
     // Authorization checks depend on these names (Constants.Roles), so renaming them would break access control.
-    private static readonly string[] BuiltInRoles = [AuthRoles.ADMINISTRATORS, AuthRoles.PRODUCT_MANAGERS];
+    private static readonly ImmutableArray<string> BuiltInRoles = [AuthRoles.ADMINISTRATORS, AuthRoles.PRODUCT_MANAGERS];
 
     public override void Configure()
     {

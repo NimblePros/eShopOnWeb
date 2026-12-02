@@ -70,7 +70,7 @@ public class SendVerificationEmailAsync
     {
         _user.Email = email;
 
-        await Assert.ThrowsAsync<ApplicationException>(
+        await Assert.ThrowsAsync<InvalidOperationException>(
             () => _service.SendVerificationEmailAsync(_user, _urlHelper, Scheme));
 
         await _userManager.DidNotReceive().GenerateEmailConfirmationTokenAsync(Arg.Any<ApplicationUser>());

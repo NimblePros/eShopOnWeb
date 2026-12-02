@@ -21,7 +21,7 @@ public class GenerateRecoveryCodesModel(UserManager<ApplicationUser> userManager
 
         if (!user.TwoFactorEnabled)
         {
-            throw new ApplicationException($"Cannot generate recovery codes for user with ID '{user.Id}' because they do not have 2FA enabled.");
+            throw new InvalidOperationException($"Cannot generate recovery codes for user with ID '{user.Id}' because they do not have 2FA enabled.");
         }
     }
 
@@ -31,7 +31,7 @@ public class GenerateRecoveryCodesModel(UserManager<ApplicationUser> userManager
 
         if (!user.TwoFactorEnabled)
         {
-            throw new ApplicationException($"Cannot generate recovery codes for user with ID '{user.Id}' as they do not have 2FA enabled.");
+            throw new InvalidOperationException($"Cannot generate recovery codes for user with ID '{user.Id}' as they do not have 2FA enabled.");
         }
 
         var recoveryCodes = await userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, 10) ?? [];

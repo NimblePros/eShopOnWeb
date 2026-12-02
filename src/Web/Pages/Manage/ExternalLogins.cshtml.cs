@@ -65,14 +65,14 @@ public class ExternalLoginsModel(UserManager<ApplicationUser> userManager,
         if (info == null)
         {
             logger.LogWarning("Linking an external login failed for user with ID {UserId}: no external login info was returned.", user.Id);
-            throw new ApplicationException($"Unexpected error occurred loading external login info for user with ID '{user.Id}'.");
+            throw new InvalidOperationException($"Unexpected error occurred loading external login info for user with ID '{user.Id}'.");
         }
 
         var result = await userManager.AddLoginAsync(user, info);
         if (!result.Succeeded)
         {
             logger.LogWarning("Linking an external login from {LoginProvider} failed for user with ID {UserId}.", info.LoginProvider, user.Id);
-            throw new ApplicationException($"Unexpected error occurred adding external login for user with ID '{user.Id}'.");
+            throw new InvalidOperationException($"Unexpected error occurred adding external login for user with ID '{user.Id}'.");
         }
 
         if (info.Principal.Claims.Any())
@@ -131,7 +131,7 @@ public class ExternalLoginsModel(UserManager<ApplicationUser> userManager,
         if (!result.Succeeded)
         {
             logger.LogWarning("Removing the external login from {LoginProvider} failed for user with ID {UserId}.", login.LoginProvider, user.Id);
-            throw new ApplicationException($"Unexpected error occurred removing external login for user with ID '{user.Id}'.");
+            throw new InvalidOperationException($"Unexpected error occurred removing external login for user with ID '{user.Id}'.");
         }
 
         logger.LogInformation("User with ID {UserId} removed an external login from {LoginProvider}.", user.Id, login.LoginProvider);

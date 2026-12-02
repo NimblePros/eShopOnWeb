@@ -45,7 +45,7 @@ The ApplicationCore project holds the business logic for the application. This b
 
 This project also holds the business-level interface abstractions used by the application and mostly implemented in the Infrastructure project. These include interfaces for performing data access (repositories) as well as various services that perform logging or send emails or define database queries (specifications). Some of these interfaces are implemented within the ApplicationCore project, as long as they don't have any dependencies on specific implementation details that would require the ApplicationCore project to take on such a dependency.
 
-The project also holds custom exceptions, like the BasketNotFoundException, and domain services like the BasketService and OrderService which perform business logic but don't directly work with infrastructure like databases or files.
+The project also holds custom exceptions, like the EmptyBasketOnCheckoutException, and domain services like the BasketService and OrderService which perform business logic but don't directly work with infrastructure like databases or files.
 
 Finally, the project's specifications are used to define different kinds of queries in a testable and reusable fashion. Each specification type defines all of the logic required to run a query using a repository.
 

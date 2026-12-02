@@ -15,11 +15,11 @@ namespace PublicApiIntegrationTests.AuthEndpoints;
 [TestClass]
 public class CreateCatalogItemEndpointTest
 {
-    private int _testBrandId = 1;
-    private int _testTypeId = 2;
-    private string _testDescription = "test description";
-    private string _testName = "test name";
-    private decimal _testPrice = 1.23m;
+    private readonly int _testBrandId = 1;
+    private readonly int _testTypeId = 2;
+    private readonly string _testDescription = "test description";
+    private readonly string _testName = "test name";
+    private readonly decimal _testPrice = 1.23m;
 
 
     [TestMethod]

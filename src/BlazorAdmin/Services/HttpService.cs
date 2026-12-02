@@ -11,6 +11,8 @@ namespace BlazorAdmin.Services;
 
 public class HttpService
 {
+    private static readonly JsonSerializerOptions _jsonOptions = new() { PropertyNameCaseInsensitive = true };
+
     private readonly HttpClient _httpClient;
     private readonly ToastService _toastService;
     private readonly string _apiUrl;
@@ -213,16 +215,13 @@ public class HttpService
         return false;
     }
 
-    private StringContent ToJson(object obj)
+    private static StringContent ToJson(object obj)
     {
         return new StringContent(JsonSerializer.Serialize(obj), Encoding.UTF8, "application/json");
     }
 
-    private async Task<T> FromHttpResponseMessage<T>(HttpResponseMessage result)
+    private static async Task<T> FromHttpResponseMessage<T>(HttpResponseMessage result)
     {
-        return JsonSerializer.Deserialize<T>(await result.Content.ReadAsStringAsync(), new JsonSerializerOptions
-        {
-            PropertyNameCaseInsensitive = true
-        });
+        return JsonSerializer.Deserialize<T>(await result.Content.ReadAsStringAsync(), _jsonOptions);
     }
 }

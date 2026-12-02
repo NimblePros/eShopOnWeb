@@ -21,7 +21,7 @@ public class Disable2faModel(UserManager<ApplicationUser> userManager,
 
         if (!user.TwoFactorEnabled)
         {
-            throw new ApplicationException($"Unexpected error occured disabling 2FA for user with ID '{user.Id}'.");
+            throw new InvalidOperationException($"Unexpected error occured disabling 2FA for user with ID '{user.Id}'.");
         }
     }
 
@@ -33,7 +33,7 @@ public class Disable2faModel(UserManager<ApplicationUser> userManager,
         if (!disable2faResult.Succeeded)
         {
             logger.LogWarning("Disabling 2FA failed for user with ID {UserId}.", user.Id);
-            throw new ApplicationException($"Unexpected error occured disabling 2FA for user with ID '{user.Id}'.");
+            throw new InvalidOperationException($"Unexpected error occured disabling 2FA for user with ID '{user.Id}'.");
         }
 
         logger.LogInformation("User with ID {UserId} has disabled 2fa.", user.Id);

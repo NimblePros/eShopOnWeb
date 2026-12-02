@@ -26,7 +26,7 @@ public class EmailVerificationService : IEmailVerificationService
         var email = user.Email;
         if (string.IsNullOrEmpty(email))
         {
-            throw new ApplicationException($"No email associated with user '{user.UserName}'.");
+            throw new InvalidOperationException($"No email associated with user '{user.UserName}'.");
         }
 
         var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);

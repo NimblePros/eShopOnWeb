@@ -55,7 +55,7 @@ public class MyAccountModel(UserManager<ApplicationUser> userManager,
             if (!setEmailResult.Succeeded)
             {
                 logger.LogWarning("Changing the email failed for user with ID {UserId}.", user.Id);
-                throw new ApplicationException($"Unexpected error occurred setting email for user with ID '{user.Id}'.");
+                throw new InvalidOperationException($"Unexpected error occurred setting email for user with ID '{user.Id}'.");
             }
             logger.LogInformation("User with ID {UserId} changed their email.", user.Id);
         }
@@ -66,7 +66,7 @@ public class MyAccountModel(UserManager<ApplicationUser> userManager,
             if (!setPhoneResult.Succeeded)
             {
                 logger.LogWarning("Changing the phone number failed for user with ID {UserId}.", user.Id);
-                throw new ApplicationException($"Unexpected error occurred setting phone number for user with ID '{user.Id}'.");
+                throw new InvalidOperationException($"Unexpected error occurred setting phone number for user with ID '{user.Id}'.");
             }
             logger.LogInformation("User with ID {UserId} changed their phone number.", user.Id);
         }
