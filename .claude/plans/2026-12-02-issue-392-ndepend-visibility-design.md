@@ -25,7 +25,8 @@ The NDepend sample report was taken from an older snapshot. Each finding below w
 - [x] `RefreshBroadcast`: `internal` members.
 
 ## Automated tests
-- No new tests: the changes are visibility-only and the compiler enforces them. Existing tests cover the behavior: `CatalogLookupDataService` reads `EndpointAttribute` (BlazorAdmin unit tests), PublicApi integration tests construct every `BaseResponse` subclass.
+- [x] UnitTests: `CatalogLookupDataService.List()` requests the endpoint named by `EndpointAttribute` for `CatalogBrand` and `CatalogType`. Nothing tested this reflection lookup before.
+- `BaseResponse` and `RefreshBroadcast` changes are visibility-only and enforced by the compiler; PublicApi integration tests already construct every `BaseResponse` subclass.
 
 ## Verification
-- [x] `dotnet ./BuildTestFormat.cs` passes (build, all tests, format): 466 tests across 6 projects, format clean.
+- [x] `dotnet ./BuildTestFormat.cs` passes (build, all tests, format): 468 tests across 6 projects, format clean.
