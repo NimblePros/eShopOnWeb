@@ -7,13 +7,13 @@ using Microsoft.eShopWeb.Web.ViewModels;
 
 namespace Microsoft.eShopWeb.Web.Pages.Shared.Components.BasketComponent;
 
-public class Basket : ViewComponent
+public class BasketViewComponent : ViewComponent
 {
     private readonly IBasketViewModelService _basketService;
     private readonly SignInManager<ApplicationUser> _signInManager;
 
-    public Basket(IBasketViewModelService basketService,
-                    SignInManager<ApplicationUser> signInManager)
+    public BasketViewComponent(IBasketViewModelService basketService,
+                               SignInManager<ApplicationUser> signInManager)
     {
         _basketService = basketService;
         _signInManager = signInManager;

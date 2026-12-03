@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.eShopWeb;
-using Microsoft.eShopWeb.ApplicationCore.Constants;
+using Microsoft.eShopWeb.ApplicationCore;
 using Microsoft.eShopWeb.PublicApi.AuthEndpoints;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -20,7 +20,7 @@ public class AuthenticateEndpoint
     {
         var request = new AuthenticateRequest()
         {
-            Username = testUsername,
+            UserName = testUsername,
             Password = testPassword
         };
         var jsonContent = new StringContent(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json");
@@ -30,5 +30,19 @@ public class AuthenticateEndpoint
         var model = stringResponse.FromJson<AuthenticateResponse>();
 
         Assert.AreEqual(expectedResult, model!.Result);
+    }
+
+    [TestMethod]
+    public async Task UsesLowercaseUsernameInRequestAndResponseJson()
+    {
+        const string body = $$"""{"username":"demouser@eshop.test","password":"{{AuthorizationConstants.DEFAULT_PASSWORD}}"}""";
+        var jsonContent = new StringContent(body, Encoding.UTF8, "application/json");
+
+        var response = await ProgramTest.NewClient.PostAsync("api/authenticate", jsonContent);
+
+        response.EnsureSuccessStatusCode();
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.IsTrue(json.RootElement.GetProperty("result").GetBoolean());
+        Assert.AreEqual("demouser@eshop.test", json.RootElement.GetProperty("username").GetString());
     }
 }
