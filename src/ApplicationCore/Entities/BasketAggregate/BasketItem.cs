@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics.CodeAnalysis;
 using Ardalis.GuardClauses;
 
 namespace Microsoft.eShopWeb.ApplicationCore.Entities.BasketAggregate;
@@ -24,6 +25,7 @@ public class BasketItem : BaseEntity
 
     // For EF Core materialization. Rows saved before MaxQuantity existed can hold larger
     // quantities, and loading them must not run the public constructor's guard.
+    [ExcludeFromCodeCoverage(Justification = "Used only by EF Core materialization.")]
     private BasketItem() { }
 
     public void AddQuantity(int quantity)
