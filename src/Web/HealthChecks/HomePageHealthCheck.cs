@@ -5,27 +5,50 @@ namespace Microsoft.eShopWeb.Web.HealthChecks;
 public class HomePageHealthCheck : IHealthCheck
 {
     private readonly IHttpContextAccessor _httpContextAccessor;
+    private readonly IHttpClientFactory _httpClientFactory;
 
-    public HomePageHealthCheck(IHttpContextAccessor httpContextAccessor)
+    public HomePageHealthCheck(
+        IHttpContextAccessor httpContextAccessor,
+        IHttpClientFactory httpClientFactory)
     {
         _httpContextAccessor = httpContextAccessor;
+        _httpClientFactory = httpClientFactory;
     }
 
     public async Task<HealthCheckResult> CheckHealthAsync(
         HealthCheckContext context,
-        CancellationToken cancellationToken = default(CancellationToken))
+        CancellationToken cancellationToken = default)
     {
         var request = _httpContextAccessor.HttpContext?.Request;
-        string myUrl = request?.Scheme + "://" + request?.Host.ToString();
-
-        var client = new HttpClient();
-        var response = await client.GetAsync(myUrl);
-        var pageContents = await response.Content.ReadAsStringAsync();
-        if (pageContents.Contains(".NET Bot Black Sweatshirt"))
+        if (request is null)
         {
-            return HealthCheckResult.Healthy("The check indicates a healthy result.");
+            return HealthCheckResult.Unhealthy(
+                "Home page health check requires an active HTTP request.");
         }
 
-        return HealthCheckResult.Unhealthy("The check indicates an unhealthy result.");
+        try
+        {
+            var client = _httpClientFactory.CreateClient();
+            var myUrl = $"{request.Scheme}://{request.Host}";
+
+            var response = await client.GetAsync(myUrl, cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                return HealthCheckResult.Unhealthy(
+                    $"Home page returned {response.StatusCode}");
+            }
+
+            var pageContents = await response.Content.ReadAsStringAsync(cancellationToken);
+            if (pageContents.Contains(".NET Bot Black Sweatshirt"))
+            {
+                return HealthCheckResult.Healthy("The check indicates a healthy result.");
+            }
+
+            return HealthCheckResult.Unhealthy("The check indicates an unhealthy result.");
+        }
+        catch (Exception ex)
+        {
+            return HealthCheckResult.Unhealthy("Home page health check failed.", ex);
+        }
     }
 }
