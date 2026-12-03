@@ -1,6 +1,6 @@
 ﻿namespace BlazorAdmin.Models;
 
-public class UpdateRoleResponse
+public class UpdateRoleResponseModel
 {
     public Role Role { get; set; }
 }

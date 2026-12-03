@@ -5,11 +5,11 @@ namespace BlazorAdmin.Interfaces;
 
 public interface IRoleManagementService
 {
-    Task<CreateRoleResponse> Create(CreateRoleRequest role);
-    Task<UpdateRoleResponse> Edit(Role role);
+    Task<CreateRoleResponseModel> Create(CreateRoleRequestModel role);
+    Task<UpdateRoleResponseModel> Edit(Role role);
     Task Delete(string id);
     Task DeleteUserFromRole(string userId, string roleId);
-    Task<GetByIdRoleResponse> GetById(string id);
-    Task<GetRoleMembershipResponse> GetMembershipByName(string name);
-    Task<RoleListResponse> List();
+    Task<GetByIdRoleResponseModel> GetById(string id);
+    Task<GetRoleMembershipResponseModel> GetMembershipByName(string name);
+    Task<RoleListResponseModel> List();
 }

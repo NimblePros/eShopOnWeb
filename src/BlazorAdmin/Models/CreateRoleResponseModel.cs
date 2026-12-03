@@ -1,6 +1,6 @@
 ﻿namespace BlazorAdmin.Models;
 
-public class GetByIdRoleResponse
+public class CreateRoleResponseModel
 {
     public Role Role { get; set; }
 }
