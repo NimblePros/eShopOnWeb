@@ -2,6 +2,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using BlazorShared.Authorization;
 using Microsoft.eShopWeb;
 using Microsoft.eShopWeb.ApplicationCore;
 using Microsoft.eShopWeb.PublicApi.AuthEndpoints;
@@ -35,7 +36,7 @@ public class AuthenticateEndpoint
     [TestMethod]
     public async Task UsesLowercaseUsernameInRequestAndResponseJson()
     {
-        const string body = $$"""{"username":"demouser@eshop.test","password":"{{AuthorizationConstants.DEFAULT_PASSWORD}}"}""";
+        const string body = $$"""{"username":"{{Constants.DemoUsers.DEMO_USER}}","password":"{{AuthorizationConstants.DEFAULT_PASSWORD}}"}""";
         var jsonContent = new StringContent(body, Encoding.UTF8, "application/json");
 
         var response = await ProgramTest.NewClient.PostAsync("api/authenticate", jsonContent);
@@ -43,6 +44,6 @@ public class AuthenticateEndpoint
         response.EnsureSuccessStatusCode();
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.IsTrue(json.RootElement.GetProperty("result").GetBoolean());
-        Assert.AreEqual("demouser@eshop.test", json.RootElement.GetProperty("username").GetString());
+        Assert.AreEqual(Constants.DemoUsers.DEMO_USER, json.RootElement.GetProperty("username").GetString());
     }
 }
