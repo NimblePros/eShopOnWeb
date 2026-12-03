@@ -15,7 +15,8 @@ public class MyAccountModel(UserManager<ApplicationUser> userManager,
     IEmailVerificationService emailVerificationService,
     IAppLogger<MyAccountModel> logger) : PageModel
 {
-    public string? Username { get; private set; }
+    [Display(Name = "Username")]
+    public string? UserName { get; private set; }
 
     public bool IsEmailConfirmed { get; private set; }
 
@@ -92,7 +93,7 @@ public class MyAccountModel(UserManager<ApplicationUser> userManager,
 
     private void Load(ApplicationUser user)
     {
-        Username = user.UserName;
+        UserName = user.UserName;
         IsEmailConfirmed = user.EmailConfirmed;
     }
 }

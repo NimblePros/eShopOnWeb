@@ -1,4 +1,4 @@
-﻿using Microsoft.eShopWeb.ApplicationCore.Constants;
+﻿using Microsoft.eShopWeb.ApplicationCore;
 using Xunit;
 
 namespace Microsoft.eShopWeb.UnitTests.ApplicationCore.Constants;

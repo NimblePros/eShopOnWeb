@@ -1,4 +1,4 @@
-﻿namespace Microsoft.eShopWeb.ApplicationCore.Constants;
+﻿namespace Microsoft.eShopWeb.ApplicationCore;
 
 public static class AuthorizationConstants
 {

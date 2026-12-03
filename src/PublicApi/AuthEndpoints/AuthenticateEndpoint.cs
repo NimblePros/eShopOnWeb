@@ -35,17 +35,17 @@ public class AuthenticateEndpoint(SignInManager<ApplicationUser> signInManager,
         // This doesn't count login failures towards account lockout
         // To enable password failures to trigger account lockout, set lockoutOnFailure: true
         //var result = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: true);
-        var result = await signInManager.PasswordSignInAsync(request.Username, request.Password, false, true);
+        var result = await signInManager.PasswordSignInAsync(request.UserName, request.Password, false, true);
 
         response.Result = result.Succeeded;
         response.IsLockedOut = result.IsLockedOut;
         response.IsNotAllowed = result.IsNotAllowed;
         response.RequiresTwoFactor = result.RequiresTwoFactor;
-        response.Username = request.Username;
+        response.UserName = request.UserName;
 
         if (result.Succeeded)
         {
-            response.Token = await tokenClaimsService.GetTokenAsync(request.Username);
+            response.Token = await tokenClaimsService.GetTokenAsync(request.UserName);
         }
 
         return response;
