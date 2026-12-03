@@ -1,4 +1,5 @@
-﻿using Ardalis.GuardClauses;
+﻿using System.Diagnostics.CodeAnalysis;
+using Ardalis.GuardClauses;
 
 namespace Microsoft.eShopWeb.ApplicationCore.Entities.OrderAggregate;
 
@@ -20,6 +21,7 @@ public class CatalogItemOrdered // ValueObject
     }
 
 #pragma warning disable CS8618 // Required by Entity Framework
+    [ExcludeFromCodeCoverage(Justification = "Used only by EF Core materialization.")]
     private CatalogItemOrdered() { }
 
     public int CatalogItemId { get; private set; }

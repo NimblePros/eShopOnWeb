@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using Ardalis.GuardClauses;
 using Microsoft.eShopWeb.ApplicationCore.Interfaces;
 
@@ -8,6 +9,7 @@ namespace Microsoft.eShopWeb.ApplicationCore.Entities.OrderAggregate;
 public class Order : BaseEntity, IAggregateRoot
 {
 #pragma warning disable CS8618 // Required by Entity Framework
+    [ExcludeFromCodeCoverage(Justification = "Used only by EF Core materialization.")]
     private Order() { }
 
     public Order(string buyerId, Address shipToAddress, List<OrderItem> items)

@@ -1,4 +1,6 @@
-﻿namespace Microsoft.eShopWeb.ApplicationCore.Entities.OrderAggregate;
+﻿using System.Diagnostics.CodeAnalysis;
+
+namespace Microsoft.eShopWeb.ApplicationCore.Entities.OrderAggregate;
 
 public class Address // ValueObject
 {
@@ -13,6 +15,7 @@ public class Address // ValueObject
     public string ZipCode { get; private set; }
 
 #pragma warning disable CS8618 // Required by Entity Framework
+    [ExcludeFromCodeCoverage(Justification = "Used only by EF Core materialization.")]
     private Address() { }
 
     public Address(string street, string city, string state, string country, string zipcode)
