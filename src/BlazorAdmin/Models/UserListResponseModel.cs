@@ -2,7 +2,7 @@
 
 namespace BlazorAdmin.Models;
 
-public class UserListResponse
+public class UserListResponseModel
 {
     public List<User> Users { get; set; } = [];
 }

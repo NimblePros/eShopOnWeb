@@ -2,7 +2,7 @@
 
 namespace BlazorAdmin.Models;
 
-public class SaveRolesForUserRequest
+public class SaveRolesForUserRequestModel
 {
     public string UserId { get; set; }
     public List<string> RolesToAdd { get; set; } = [];

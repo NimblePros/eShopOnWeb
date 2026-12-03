@@ -113,7 +113,7 @@
     private string _modalDisplay = "none;";
     private string _modalClass = "";
     private bool _showCreateModal = false;
-    private CreateUserRequest _item;
+    private CreateUserRequestModel _item;
 
     private Dictionary<string, bool> _selectedRoles = new();
     private List<Role> _roles;
@@ -132,7 +132,7 @@
 
             var checkedRoles = _selectedRoles.Where(r => r.Value).Select(r => r.Key).ToList();
             if (checkedRoles.Count > 0){
-                SaveRolesForUserRequest rolesForUserRequest = new SaveRolesForUserRequest(){
+                SaveRolesForUserRequestModel rolesForUserRequest = new SaveRolesForUserRequestModel(){
                     UserId = result.UserId,
                     RolesToAdd = checkedRoles
                 };
@@ -153,7 +153,7 @@
 
         await new Css(JSRuntime).HideBodyOverflow();
 
-        _item = new CreateUserRequest();
+        _item = new CreateUserRequestModel();
 
         _roles = (await RoleManagementService.List()).Roles;
   

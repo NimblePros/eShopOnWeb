@@ -7,22 +7,22 @@ namespace BlazorAdmin.Services;
 
 public class RoleManagementService(HttpService httpService, ILogger<RoleManagementService> logger) : IRoleManagementService
 {
-    public async Task<RoleListResponse> List()
+    public async Task<RoleListResponseModel> List()
     {
         logger.LogInformation("Fetching roles");
-        var response = await httpService.HttpGet<RoleListResponse>($"roles");
+        var response = await httpService.HttpGet<RoleListResponseModel>($"roles");
         return response;
     }
 
-    public async Task<CreateRoleResponse> Create(CreateRoleRequest newRole)
+    public async Task<CreateRoleResponseModel> Create(CreateRoleRequestModel newRole)
     {
-        var response = await httpService.HttpPost<CreateRoleResponse>($"roles", newRole);
+        var response = await httpService.HttpPost<CreateRoleResponseModel>($"roles", newRole);
         return response;
     }
 
-    public async Task<UpdateRoleResponse> Edit(Role role)
+    public async Task<UpdateRoleResponseModel> Edit(Role role)
     {
-        return await httpService.HttpPut<UpdateRoleResponse>($"roles", role);
+        return await httpService.HttpPut<UpdateRoleResponseModel>($"roles", role);
     }
 
     public async Task Delete(string id)
@@ -30,15 +30,15 @@ public class RoleManagementService(HttpService httpService, ILogger<RoleManageme
         await httpService.HttpDelete($"roles/{id}");
     }
 
-    public async Task<GetByIdRoleResponse> GetById(string id)
+    public async Task<GetByIdRoleResponseModel> GetById(string id)
     {
-        var roleById = await httpService.HttpGet<GetByIdRoleResponse>($"roles/{id}");
+        var roleById = await httpService.HttpGet<GetByIdRoleResponseModel>($"roles/{id}");
         return roleById;
     }
 
-    public async Task<GetRoleMembershipResponse> GetMembershipByName(string name)
+    public async Task<GetRoleMembershipResponseModel> GetMembershipByName(string name)
     {
-        var roleMembershipByName = await httpService.HttpGet<GetRoleMembershipResponse>($"roles/{name}/members");
+        var roleMembershipByName = await httpService.HttpGet<GetRoleMembershipResponseModel>($"roles/{name}/members");
         return roleMembershipByName;
     }
 

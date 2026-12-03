@@ -1,10 +1,10 @@
 ﻿namespace BlazorAdmin.Models;
 
-public class UpdateUserRequest
+public class GetUserResponseModel
 {
     public User User { get; set; }
 
-    public UpdateUserRequest()
+    public GetUserResponseModel()
     {
         User = new();
     }

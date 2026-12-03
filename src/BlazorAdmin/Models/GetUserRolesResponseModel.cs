@@ -2,7 +2,7 @@
 
 namespace BlazorAdmin.Models;
 
-public class GetUserRolesResponse
+public class GetUserRolesResponseModel
 {
     public List<string> Roles { get; set; }
 

@@ -5,12 +5,12 @@ namespace BlazorAdmin.Interfaces;
 
 public interface IUserManagementService
 {
-    Task<CreateUserResponse> Create(CreateUserRequest user);
-    Task<GetUserResponse> Update(UpdateUserRequest user);
+    Task<CreateUserResponseModel> Create(CreateUserRequestModel user);
+    Task<GetUserResponseModel> Update(UpdateUserRequestModel user);
     Task Delete(string id);
-    Task<GetUserResponse> GetById(string id);
-    Task<GetUserResponse> GetByName(string userName);
-    Task<GetUserRolesResponse> GetRolesByUserId(string userId);
-    Task SaveRolesForUser(SaveRolesForUserRequest request);
-    Task<UserListResponse> List();
+    Task<GetUserResponseModel> GetById(string id);
+    Task<GetUserResponseModel> GetByName(string userName);
+    Task<GetUserRolesResponseModel> GetRolesByUserId(string userId);
+    Task SaveRolesForUser(SaveRolesForUserRequestModel request);
+    Task<UserListResponseModel> List();
 }

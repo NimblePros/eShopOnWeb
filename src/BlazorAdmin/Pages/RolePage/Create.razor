@@ -65,7 +65,7 @@
     private string _modalDisplay = "none;";
     private string _modalClass = "";
     private bool _showCreateModal = false;
-    private CreateRoleRequest _item = new CreateRoleRequest();
+    private CreateRoleRequestModel _item = new CreateRoleRequestModel();
 
     private async Task CreateClick()
     {
@@ -85,7 +85,7 @@
 
         await new Css(JSRuntime).HideBodyOverflow();
 
-        _item = new CreateRoleRequest();
+        _item = new CreateRoleRequestModel();
 
         _modalDisplay = "block;";
         _modalClass = "Show";

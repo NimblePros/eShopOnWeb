@@ -1,6 +1,6 @@
 ﻿namespace BlazorAdmin.Models;
 
-public class CreateUserResponse
+public class CreateUserResponseModel
 {
     public string UserId { get; set; }
 }

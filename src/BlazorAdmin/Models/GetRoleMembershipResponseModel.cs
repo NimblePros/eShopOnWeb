@@ -2,7 +2,7 @@
 
 namespace BlazorAdmin.Models;
 
-public class GetRoleMembershipResponse
+public class GetRoleMembershipResponseModel
 {
     public string RoleId { get; set; }
     public List<UserForMembership> RoleMembers { get; set; } = new List<UserForMembership>();
