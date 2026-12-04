@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.eShopWeb.Infrastructure.Data;
+using Microsoft.eShopWeb.Infrastructure.Identity;
 using Microsoft.eShopWeb.IntegrationTests.Fixtures;
 using Testcontainers.MsSql;
 using Xunit;
@@ -14,8 +15,8 @@ namespace Microsoft.eShopWeb.IntegrationTests.Fixtures;
 /// <summary>
 /// Starts one SQL Server container for the whole test assembly. It is built and started on
 /// first use, so tests that never ask for it run without a container runtime. Each test gets
-/// its own empty database from <see cref="CreateCatalogContext"/>, so tests can't see each
-/// other's rows.
+/// its own empty database from <see cref="CreateCatalogContext"/> or
+/// <see cref="CreateIdentityContext"/>, so tests can't see each other's rows.
 /// </summary>
 /// <remarks>
 /// Requires a container runtime such as Docker Desktop or Podman, the same one the README
@@ -43,17 +44,31 @@ public sealed class SqlServerFixture : IAsyncDisposable
     /// </summary>
     public async Task<CatalogContext> CreateCatalogContext()
     {
-        var container = await _container.Value;
-
-        var connectionString = new SqlConnectionStringBuilder(container.GetConnectionString())
-        {
-            InitialCatalog = $"CatalogTests_{Guid.NewGuid():N}",
-        }.ConnectionString;
-
         var options = new DbContextOptionsBuilder<CatalogContext>()
-            .UseSqlServer(connectionString)
+            .UseSqlServer(await CreateConnectionString("CatalogTests"))
             .Options;
         return new CatalogContext(options);
+    }
+
+    /// <summary>
+    /// Returns an identity context for a new, uniquely named database that doesn't exist yet.
+    /// </summary>
+    public async Task<AppIdentityDbContext> CreateIdentityContext()
+    {
+        var options = new DbContextOptionsBuilder<AppIdentityDbContext>()
+            .UseSqlServer(await CreateConnectionString("IdentityTests"))
+            .Options;
+        return new AppIdentityDbContext(options);
+    }
+
+    private async Task<string> CreateConnectionString(string databasePrefix)
+    {
+        var container = await _container.Value;
+
+        return new SqlConnectionStringBuilder(container.GetConnectionString())
+        {
+            InitialCatalog = $"{databasePrefix}_{Guid.NewGuid():N}",
+        }.ConnectionString;
     }
 
     public async ValueTask DisposeAsync()
