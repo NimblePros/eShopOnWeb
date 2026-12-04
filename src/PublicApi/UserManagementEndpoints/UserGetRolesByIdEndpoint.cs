@@ -19,8 +19,11 @@ public class UserGetRolesByIdEndpoint(UserManager<ApplicationUser> userManager) 
         Roles(BlazorShared.Authorization.Constants.Roles.ADMINISTRATORS);
         AuthSchemes(JwtBearerDefaults.AuthenticationScheme);
         Description(d =>
-            d.Produces<GetUserResponse>()
-            .WithTags("UserManagementEndpoints"));
+        {
+            d.Produces<GetUserRolesResponse>();
+            d.Produces(StatusCodes.Status404NotFound);
+            d.WithTags("UserManagementEndpoints");
+        });
     }
 
     public override async Task<Results<Ok<GetUserRolesResponse>, NotFound>> ExecuteAsync(GetRolesByUserIdRequest request, CancellationToken ct)
@@ -33,12 +36,8 @@ public class UserGetRolesByIdEndpoint(UserManager<ApplicationUser> userManager) 
             return TypedResults.NotFound();
         }
 
+        // Identity returns an empty list (never null) for a user with no roles.
         var rolesForUser = await userManager.GetRolesAsync(user);
-        if (rolesForUser is null)
-        {
-            return TypedResults.NotFound();
-        }
-
         response.Roles = [.. rolesForUser];
         return TypedResults.Ok(response);
     }

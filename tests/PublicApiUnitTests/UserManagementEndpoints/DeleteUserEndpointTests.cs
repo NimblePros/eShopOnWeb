@@ -27,14 +27,17 @@ public class DeleteUserEndpointTests
     }
 
     [Fact]
-    public async Task ReturnsBadRequestWithoutDeletingDefaultAdmin()
+    public async Task RejectsDefaultAdminWithoutDeletingIt()
     {
         var admin = ArrangeUser(AuthorizationConstants.DEFAULT_ADMIN_USERNAME);
         var endpoint = Factory.Create<DeleteUserEndpoint>(_userManager);
 
-        var result = await endpoint.ExecuteAsync(new DeleteUserRequest(admin.Id), CancellationToken.None);
+        var ex = await Assert.ThrowsAsync<ValidationFailureException>(
+            () => endpoint.ExecuteAsync(new DeleteUserRequest(admin.Id), CancellationToken.None));
 
-        Assert.IsType<BadRequest>(result.Result);
+        var failure = Assert.Single(ex.Failures!);
+        Assert.Equal(nameof(DeleteUserRequest.UserId), failure.PropertyName);
+        Assert.Equal("The default admin user cannot be deleted.", failure.ErrorMessage);
         await _userManager.DidNotReceive().DeleteAsync(Arg.Any<ApplicationUser>());
     }
 

@@ -10,7 +10,7 @@ using Microsoft.eShopWeb.PublicApi.Extensions;
 
 namespace Microsoft.eShopWeb.PublicApi.UserManagementEndpoints;
 
-public class DeleteUserEndpoint(UserManager<ApplicationUser> userManager) : Endpoint<DeleteUserRequest, Results<NoContent, NotFound, BadRequest>>
+public class DeleteUserEndpoint(UserManager<ApplicationUser> userManager) : Endpoint<DeleteUserRequest, Results<NoContent, NotFound>>
 {
     public override void Configure()
     {
@@ -22,13 +22,12 @@ public class DeleteUserEndpoint(UserManager<ApplicationUser> userManager) : Endp
             d.Produces(StatusCodes.Status204NoContent);
             d.ProducesProblemFE(StatusCodes.Status400BadRequest);
             d.Produces(StatusCodes.Status404NotFound);
-            d.Produces(StatusCodes.Status409Conflict);
             d.WithTags("UserManagementEndpoints");
         }
         );
     }
 
-    public override async Task<Results<NoContent, NotFound, BadRequest>> ExecuteAsync(DeleteUserRequest request, CancellationToken ct)
+    public override async Task<Results<NoContent, NotFound>> ExecuteAsync(DeleteUserRequest request, CancellationToken ct)
     {
         var userToDelete = await userManager.FindByIdAsync(request.UserId);
         if (userToDelete is null || string.IsNullOrEmpty(userToDelete.UserName))
@@ -37,7 +36,7 @@ public class DeleteUserEndpoint(UserManager<ApplicationUser> userManager) : Endp
         }
         if (userToDelete.IsDefaultAdmin())
         {
-            return TypedResults.BadRequest();
+            ThrowError(r => r.UserId, "The default admin user cannot be deleted.");
         }
 
         var result = await userManager.DeleteAsync(userToDelete);

@@ -11,7 +11,7 @@ using Microsoft.eShopWeb.PublicApi.Extensions;
 
 namespace Microsoft.eShopWeb.PublicApi.RoleMembershipEndpoints;
 
-public class RoleMembershipGetByNameEndpoint(UserManager<ApplicationUser> userManager) : Endpoint<GetRoleMembershipRequest, Results<Ok<GetRoleMembershipResponse>, NotFound>>
+public class RoleMembershipGetByNameEndpoint(UserManager<ApplicationUser> userManager) : Endpoint<GetRoleMembershipRequest, Ok<GetRoleMembershipResponse>>
 {
     public override void Configure()
     {
@@ -23,16 +23,12 @@ public class RoleMembershipGetByNameEndpoint(UserManager<ApplicationUser> userMa
             .WithTags("RoleManagementEndpoints"));
     }
 
-    public override async Task<Results<Ok<GetRoleMembershipResponse>, NotFound>> ExecuteAsync(GetRoleMembershipRequest request, CancellationToken ct)
+    public override async Task<Ok<GetRoleMembershipResponse>> ExecuteAsync(GetRoleMembershipRequest request, CancellationToken ct)
     {
         var response = new GetRoleMembershipResponse(request.CorrelationId());
 
+        // Identity returns an empty list (never null) for a role with no members or an unknown role.
         var members = await userManager.GetUsersInRoleAsync(request.RoleName);
-
-        if (members is null)
-        {
-            return TypedResults.NotFound();
-        }
 
         response.RoleMembers = [.. members.Select(m => m.ToUserDto())];
         return TypedResults.Ok(response);
