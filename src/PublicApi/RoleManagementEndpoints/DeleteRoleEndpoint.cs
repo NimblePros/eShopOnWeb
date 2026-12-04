@@ -49,7 +49,15 @@ public class DeleteRoleEndpoint(RoleManager<IdentityRole> roleManager, UserManag
             throw new RoleStillAssignedException($"The {roleToDelete.Name} role is in use and cannot be deleted.");
         }
 
-        await roleManager.DeleteAsync(roleToDelete);
+        var result = await roleManager.DeleteAsync(roleToDelete);
+        if (!result.Succeeded)
+        {
+            foreach (var error in result.Errors)
+            {
+                AddError(r => r.RoleId, error.Description, error.Code);
+            }
+            ThrowIfAnyErrors();
+        }
 
         return TypedResults.NoContent();
 

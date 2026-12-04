@@ -19,6 +19,7 @@ public class DeleteUserFromRoleEndpoint(RoleManager<IdentityRole> roleManager, U
         Description(d =>
             {
                 d.Produces(StatusCodes.Status204NoContent);
+                d.ProducesProblemFE(StatusCodes.Status400BadRequest);
                 d.Produces(StatusCodes.Status404NotFound);
                 d.WithTags("RoleManagementEndpoints");
             }
@@ -39,7 +40,15 @@ public class DeleteUserFromRoleEndpoint(RoleManager<IdentityRole> roleManager, U
             return TypedResults.NotFound();
         }
 
-        await userManager.RemoveFromRoleAsync(userToUpdate, roleToUpdate.Name);
+        var result = await userManager.RemoveFromRoleAsync(userToUpdate, roleToUpdate.Name);
+        if (!result.Succeeded)
+        {
+            foreach (var error in result.Errors)
+            {
+                AddError(r => r.RoleId, error.Description, error.Code);
+            }
+            ThrowIfAnyErrors();
+        }
 
         return TypedResults.NoContent();
 

@@ -20,6 +20,7 @@ public class DeleteUserEndpoint(UserManager<ApplicationUser> userManager) : Endp
         Description(d =>
         {
             d.Produces(StatusCodes.Status204NoContent);
+            d.ProducesProblemFE(StatusCodes.Status400BadRequest);
             d.Produces(StatusCodes.Status404NotFound);
             d.Produces(StatusCodes.Status409Conflict);
             d.WithTags("UserManagementEndpoints");
@@ -39,7 +40,15 @@ public class DeleteUserEndpoint(UserManager<ApplicationUser> userManager) : Endp
             return TypedResults.BadRequest();
         }
 
-        await userManager.DeleteAsync(userToDelete);
+        var result = await userManager.DeleteAsync(userToDelete);
+        if (!result.Succeeded)
+        {
+            foreach (var error in result.Errors)
+            {
+                AddError(r => r.UserId, error.Description, error.Code);
+            }
+            ThrowIfAnyErrors();
+        }
 
         return TypedResults.NoContent();
 
