@@ -23,6 +23,7 @@
     <Project Path="tests/FunctionalTests/FunctionalTests.csproj" />
     <Project Path="tests/IntegrationTests/IntegrationTests.csproj" />
     <Project Path="tests/PublicApiIntegrationTests/PublicApiIntegrationTests.csproj" />
+    <Project Path="tests/PublicApiUnitTests/PublicApiUnitTests.csproj" />
     <Project Path="tests/UnitTests/UnitTests.csproj" />
       <Project Path="tests/EndToEndTests/EndToEndTests.csproj" />
   </Folder>
