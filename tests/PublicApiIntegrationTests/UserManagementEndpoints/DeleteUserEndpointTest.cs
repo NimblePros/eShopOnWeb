@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Linq;
 using System.Net;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.eShopWeb;
@@ -55,7 +57,12 @@ public class DeleteUserEndpointTest
         var deleteResponse = await client.DeleteAsync($"api/users/{adminUser!.User!.Id}");
 
         Assert.AreEqual(HttpStatusCode.BadRequest, deleteResponse.StatusCode);
-
+        // Same problem-response shape as the Identity-failure 400s, so clients can read one format.
+        using var json = JsonDocument.Parse(await deleteResponse.Content.ReadAsStringAsync());
+        var userIdErrors = json.RootElement.GetProperty("errors").EnumerateObject()
+            .Single(e => string.Equals(e.Name, "userId", StringComparison.OrdinalIgnoreCase))
+            .Value.EnumerateArray().Select(e => e.GetString());
+        CollectionAssert.Contains(userIdErrors.ToList(), "The default admin user cannot be deleted.");
     }
 
     [TestMethod]
