@@ -18,7 +18,9 @@ public class CreateRoleEndpoint(RoleManager<IdentityRole> roleManager) : Endpoin
         Roles(BlazorShared.Authorization.Constants.Roles.ADMINISTRATORS);
         AuthSchemes(JwtBearerDefaults.AuthenticationScheme);
         Description(d =>
-            d.Produces<CreateRoleResponse>()
+            d.Produces<CreateRoleResponse>(StatusCodes.Status201Created)
+            .ProducesProblemFE(StatusCodes.Status400BadRequest)
+            .Produces(StatusCodes.Status409Conflict)
             .WithTags("RoleManagementEndpoints")
         );
     }
@@ -33,11 +35,17 @@ public class CreateRoleEndpoint(RoleManager<IdentityRole> roleManager) : Endpoin
         }
         var newRole = new IdentityRole(request.Name);
         var createRole = await roleManager.CreateAsync(newRole);
-        if (createRole.Succeeded)
+        if (!createRole.Succeeded)
         {
-            var responseRole = await roleManager.FindByNameAsync(request.Name);
-            response.Role = responseRole!.ToRoleDto();
-            await Send.CreatedAtAsync<RoleGetByIdEndpoint>(new { RoleId = response.Role.Id }, response, cancellation: ct);
+            foreach (var error in createRole.Errors)
+            {
+                AddError(r => r.Name, error.Description, error.Code);
+            }
+            ThrowIfAnyErrors();
         }
+
+        var responseRole = await roleManager.FindByNameAsync(request.Name);
+        response.Role = responseRole!.ToRoleDto();
+        await Send.CreatedAtAsync<RoleGetByIdEndpoint>(new { RoleId = response.Role.Id }, response, cancellation: ct);
     }
 }

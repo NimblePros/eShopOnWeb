@@ -1,9 +1,12 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
 using BlazorShared.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.eShopWeb;
 using Microsoft.eShopWeb.PublicApi.RoleManagementEndpoints;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PublicApiIntegrationTests.Helpers;
 
@@ -39,5 +42,26 @@ public class DeleteRoleEndpointTest
         var response = await client.DeleteAsync($"api/roles/{administrator.Id}");
 
         Assert.AreEqual(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
+    [TestMethod]
+    public async Task DeletesUnassignedRoleGivenAdminUserToken()
+    {
+        var role = new IdentityRole($"deletable-{Guid.NewGuid():N}");
+        using (var scope = ProgramTest.Services.CreateScope())
+        {
+            var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+            Assert.IsTrue((await roleManager.CreateAsync(role)).Succeeded);
+        }
+        var client = HttpClientHelper.GetAdminClient();
+
+        var response = await client.DeleteAsync($"api/roles/{role.Id}");
+
+        Assert.AreEqual(HttpStatusCode.NoContent, response.StatusCode);
+        using (var scope = ProgramTest.Services.CreateScope())
+        {
+            var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+            Assert.IsNull(await roleManager.FindByIdAsync(role.Id));
+        }
     }
 }
