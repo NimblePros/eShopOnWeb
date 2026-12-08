@@ -72,7 +72,7 @@
     <PackageVersion Include="Microsoft.Playwright" Version="1.65.2" />
     <PackageVersion Include="Testcontainers.MsSql" Version="4.17.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
-    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1">
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
     </PackageVersion>
