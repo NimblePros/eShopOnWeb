@@ -62,6 +62,19 @@ public class GitHubClaimsHelperTests
     }
 
     [Fact]
+    public async Task AddsNoNameIdentifierGivenProfileWithoutId()
+    {
+        // An empty NameIdentifier would make every id-less profile map to the same external login key.
+        var handler = new StubHttpMessageHandler(HttpStatusCode.OK, """{"login":"octocat"}""");
+        var context = CreateContext(handler, authenticated: true);
+
+        await GitHubClaimsHelper.OnOAuthCreatingTicket(context);
+
+        Assert.Empty(context.Identity!.FindAll(ClaimTypes.NameIdentifier));
+        AssertClaim(context, ClaimsIdentity.DefaultNameClaimType, "octocat");
+    }
+
+    [Fact]
     public async Task DoesNothingWhenIdentityIsNotAuthenticated()
     {
         var handler = new StubHttpMessageHandler(HttpStatusCode.OK, """{"id":12345}""");

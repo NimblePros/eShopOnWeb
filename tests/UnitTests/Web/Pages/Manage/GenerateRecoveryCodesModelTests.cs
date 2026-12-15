@@ -46,4 +46,34 @@ public class GenerateRecoveryCodesModelTests
         Assert.Equal("./ShowRecoveryCodes", redirect.PageName);
         Assert.Empty(Assert.IsType<string[]>(_model.TempData[ShowRecoveryCodesModel.RecoveryCodesKey]));
     }
+
+    [Fact]
+    public async Task ShowsWarningWithoutErrorGivenTwoFactorEnabledOnGet()
+    {
+        _user.TwoFactorEnabled = true;
+
+        var exception = await Record.ExceptionAsync(() => _model.OnGetAsync());
+
+        Assert.Null(exception);
+        await _userManager.DidNotReceiveWithAnyArgs().GenerateNewTwoFactorRecoveryCodesAsync(default!, default);
+    }
+
+    [Fact]
+    public async Task ThrowsGivenTwoFactorNotEnabledOnGet()
+    {
+        _user.TwoFactorEnabled = false;
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _model.OnGetAsync());
+    }
+
+    [Fact]
+    public async Task ThrowsWithoutGeneratingRecoveryCodesGivenTwoFactorNotEnabledOnPost()
+    {
+        _user.TwoFactorEnabled = false;
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _model.OnPostAsync());
+
+        Assert.False(_model.TempData.ContainsKey(ShowRecoveryCodesModel.RecoveryCodesKey));
+        await _userManager.DidNotReceiveWithAnyArgs().GenerateNewTwoFactorRecoveryCodesAsync(default!, default);
+    }
 }

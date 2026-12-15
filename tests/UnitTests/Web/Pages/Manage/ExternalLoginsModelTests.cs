@@ -169,6 +169,46 @@ public class ExternalLoginsModelTests
         await _userManager.Received(1).RemoveLoginAsync(_user, "Google", "google-key-1");
     }
 
+    [Fact]
+    public async Task ThrowsWithoutSigningInAgainOrReportingRemovalGivenRemovingLoginFails()
+    {
+        _userManager.GetLoginsAsync(_user).Returns(new List<UserLoginInfo> { new("Google", "google-key-1", "Google") });
+        _userManager.HasPasswordAsync(_user).Returns(true);
+        _userManager.RemoveLoginAsync(_user, "Google", "google-key-1").Returns(IdentityResult.Failed(
+            new IdentityError { Code = "ConcurrencyFailure", Description = "Optimistic concurrency failure, object has been modified." }));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _model.OnPostRemoveLoginAsync("Google", "google-key-1"));
+
+        Assert.Null(_model.StatusMessage);
+        await _signInManager.DidNotReceiveWithAnyArgs().SignInAsync(default!, false);
+    }
+
+    [Fact]
+    public async Task ThrowsWithoutAddingLoginGivenNoExternalLoginInfoOnLinkCallback()
+    {
+        _signInManager.GetExternalLoginInfoAsync(_user.Id).Returns((ExternalLoginInfo?)null);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _model.OnGetLinkLoginCallbackAsync());
+
+        Assert.Null(_model.StatusMessage);
+        await _userManager.DidNotReceiveWithAnyArgs().AddLoginAsync(default!, default!);
+    }
+
+    [Fact]
+    public async Task ThrowsWithoutSyncingClaimsGivenAddingLoginFailsOnLinkCallback()
+    {
+        var info = CreateLoginInfo(new Claim(ClaimTypes.GivenName, "Ada"));
+        _signInManager.GetExternalLoginInfoAsync(_user.Id).Returns(info);
+        _userManager.AddLoginAsync(_user, info).Returns(IdentityResult.Failed(
+            new IdentityError { Code = "LoginAlreadyAssociated", Description = "A user with this login already exists." }));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _model.OnGetLinkLoginCallbackAsync());
+
+        Assert.Null(_model.StatusMessage);
+        await _userManager.DidNotReceiveWithAnyArgs().AddClaimAsync(default!, default!);
+        await _signInManager.DidNotReceiveWithAnyArgs().RefreshSignInAsync(default!);
+    }
+
     private static ExternalLoginInfo CreateLoginInfo(params Claim[] claims) =>
         new(new ClaimsPrincipal(new ClaimsIdentity(claims, "Google")), "Google", "google-key-1", "Google");
 
