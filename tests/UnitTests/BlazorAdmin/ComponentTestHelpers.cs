@@ -8,7 +8,7 @@ namespace Microsoft.eShopWeb.UnitTests.BlazorAdmin;
 
 /// <summary>
 /// What the bUnit tests of the BlazorAdmin pages share: find a button by its text,
-/// tell whether a modal dialog is shown or hidden.
+/// tell whether a modal dialog is shown or hidden, read a text without its line breaks.
 /// </summary>
 public static class ComponentTestHelpers
 {
@@ -26,4 +26,7 @@ public static class ComponentTestHelpers
         where TComponent : IComponent =>
         dialog.Find("div[role=dialog]").GetAttribute("style")?.StartsWith("display:none", StringComparison.Ordinal) == true
         && dialog.FindAll("div.modal-backdrop").Count == 0;
+
+    public static string NormalizeSpaces(string text) =>
+        string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 }
