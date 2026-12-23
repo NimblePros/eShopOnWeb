@@ -101,4 +101,31 @@ public class MyAccountModelTests
         Assert.Null(_model.StatusMessage);
         await _emailVerificationService.DidNotReceiveWithAnyArgs().SendVerificationEmailAsync(default!, default!, default!);
     }
+
+    [Fact]
+    public async Task ThrowsWithoutUpdatingPhoneOrReportingSuccessGivenEmailChangeFails()
+    {
+        _model.Email = "new@example.com";
+        _model.PhoneNumber = "555-0199";
+        _userManager.SetEmailAsync(_user, "new@example.com").Returns(IdentityResult.Failed(
+            new IdentityError { Code = "ConcurrencyFailure", Description = "Optimistic concurrency failure, object has been modified." }));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _model.OnPostAsync());
+
+        Assert.Null(_model.StatusMessage);
+        await _userManager.DidNotReceiveWithAnyArgs().SetPhoneNumberAsync(default!, default);
+    }
+
+    [Fact]
+    public async Task ThrowsWithoutReportingSuccessGivenPhoneChangeFails()
+    {
+        _model.PhoneNumber = "555-0199";
+        _userManager.SetPhoneNumberAsync(_user, "555-0199").Returns(IdentityResult.Failed(
+            new IdentityError { Code = "ConcurrencyFailure", Description = "Optimistic concurrency failure, object has been modified." }));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _model.OnPostAsync());
+
+        Assert.Null(_model.StatusMessage);
+        await _userManager.DidNotReceiveWithAnyArgs().SetEmailAsync(default!, default);
+    }
 }
